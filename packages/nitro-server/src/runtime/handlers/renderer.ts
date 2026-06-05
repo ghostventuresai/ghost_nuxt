@@ -20,7 +20,7 @@ import { APP_ROOT_CLOSE_TAG, APP_ROOT_OPEN_TAG, getRenderer, getServerApp } from
 import { payloadCache, prerenderRenderingURLs } from '../utils/cache'
 
 import { renderPayloadJsonScript, renderPayloadResponse, splitPayload } from '../utils/renderer/payload'
-import { createSSRContext, setSSRError } from '../utils/renderer/app'
+import { clearVueCurrentInstance, createSSRContext, setSSRError } from '../utils/renderer/app'
 import { renderInlineStyles } from '../utils/renderer/inline-styles'
 import { renderStreamedIslandTeleports, replaceIslandTeleports } from '../utils/renderer/islands'
 // @ts-expect-error virtual file
@@ -197,6 +197,8 @@ async function renderRoute (event: H3Event, ssrError: (NuxtPayload['error'] & { 
     const r = ssrContext.nuxt?.hooks.callHook('app:error', _err)
     if (r instanceof Promise) { await r }
     throw _err
+  }).finally(() => {
+    clearVueCurrentInstance()
   })
 
   // Render inline styles
