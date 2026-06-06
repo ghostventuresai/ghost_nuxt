@@ -4,14 +4,22 @@ import { isWindows } from 'std-env'
 
 test.use({
   nuxt: {
-    rootDir: fileURLToPath(new URL('../fixtures/server-page-css', import.meta.url)),
+    rootDir: fileURLToPath(new URL('../fixtures/inline-styles', import.meta.url)),
+    nuxtConfig: {
+      features: {
+        inlineStyles: false,
+      },
+      experimental: {
+        componentIslands: true,
+      },
+    },
     setupTimeout: (isWindows ? 360 : 120) * 1000,
   },
 })
 
 test.describe('server page CSS with inlineStyles false', () => {
   test('server page scoped CSS is delivered', async ({ fetch }) => {
-    const res = await fetch('/')
+    const res = await fetch('/server-only')
     const html = await res.text()
 
     // Server page HTML should contain scoped class names
